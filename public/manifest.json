@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "TEBI",
+  "short_name": "TEBI",
+  "description": "Inglés hablando, a tu ritmo",
+  "lang": "es-MX",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#00C896",
+  "background_color": "#FFF9F0",
+  "icons": [
+    { "src": "/tebi-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/tebi-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

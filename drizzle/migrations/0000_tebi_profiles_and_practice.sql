@@ -1,0 +1,15 @@
+CREATE TABLE public.profiles (id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE, avatar_name text NOT NULL DEFAULT '', avatar_photo_url text, tebi_color text NOT NULL DEFAULT 'mint', onboarding_done boolean NOT NULL DEFAULT false, tour_done boolean NOT NULL DEFAULT false, speech_done boolean NOT NULL DEFAULT false, night_mode boolean NOT NULL DEFAULT false, reminder_time text NOT NULL DEFAULT '18:00');
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.profiles TO authenticated; GRANT ALL ON public.profiles TO service_role;
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own_profile ON public.profiles FOR ALL TO authenticated USING (id=(select auth.uid())) WITH CHECK (id=(select auth.uid()));
+CREATE TABLE public.progress (user_id uuid PRIMARY KEY REFERENCES public.profiles(id) ON DELETE CASCADE, nivel_actual integer NOT NULL DEFAULT 1, palabras_dominadas text[] NOT NULL DEFAULT '{}', dias_seguidos integer NOT NULL DEFAULT 0, temas_ensenados text[] NOT NULL DEFAULT '{}');
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.progress TO authenticated; GRANT ALL ON public.progress TO service_role;
+ALTER TABLE public.progress ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own_progress ON public.progress FOR ALL TO authenticated USING (user_id=(select auth.uid())) WITH CHECK (user_id=(select auth.uid()));
+CREATE TABLE public.sessions (user_id uuid REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL, fecha date NOT NULL DEFAULT CURRENT_DATE, minutos_hablados numeric NOT NULL DEFAULT 0, segundos_hablados numeric NOT NULL DEFAULT 0, palabras_practicadas jsonb NOT NULL DEFAULT '[]', errores text[] NOT NULL DEFAULT '{}', ultima_frase_de_tebi text NOT NULL DEFAULT 'cat', nivel_actual integer NOT NULL DEFAULT 1, updated_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(user_id,fecha));
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.sessions TO authenticated; GRANT ALL ON public.sessions TO service_role;
+ALTER TABLE public.sessions ENABLE ROW LEVEL SECURITY;
+CREATE POLICY own_sessions ON public.sessions FOR ALL TO authenticated USING (user_id=(select auth.uid())) WITH CHECK (user_id=(select auth.uid()));
+CREATE FUNCTION public.tebi_new_user() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$ BEGIN INSERT INTO public.profiles(id) VALUES(NEW.id); INSERT INTO public.progress(user_id) VALUES(NEW.id); RETURN NEW; END; $$;
+CREATE TRIGGER tebi_signup AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.tebi_new_user();
+CREATE POLICY avatar_owner ON storage.objects FOR ALL TO authenticated USING (bucket_id='avatars' AND (storage.foldername(name))[1]=(select auth.uid())::text) WITH CHECK (bucket_id='avatars' AND (storage.foldername(name))[1]=(select auth.uid())::text);

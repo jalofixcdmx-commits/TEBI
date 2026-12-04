@@ -1,0 +1,15 @@
+export const DAILY_SECONDS = 600;
+export const SILENCE_SECONDS = 3;
+export const words = ['cat','dog','sun','tea','milk','bread','home','work','food','book','car','bird','tree','fish','moon','star','rain','red','blue','green'];
+export const phrases = ['I like water','I am happy','I feel good','I love my family','This is my home','I drink tea','I go to work','I like food','I have a dog','The sun is bright','I need help','I am ready','I like coffee','I feel calm','I live here','I can speak','I like music','I have a book','This is good','Thank you'];
+export type Attempt = { phrase: string; correct: boolean; silence: number; retries: number; date: string; level: number; es?: string; pron?: string };
+export type Snapshot = { date: string; seconds: number; level: number; attempts: Attempt[]; errors: string[]; phrase: string; updated: string };
+export function localDate(date = new Date()) { return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`; }
+export function freshSnapshot(): Snapshot { return {date:localDate(), seconds:0,level:1,attempts:[],errors:[],phrase:'cat',updated:new Date().toISOString()}; }
+export function consumeTime(seconds:number, elapsed:number, userSpeaking:boolean, tebiSpeaking:boolean, online:boolean, visible:boolean) { return Math.min(DAILY_SECONDS, seconds + (userSpeaking && !tebiSpeaking && online && visible ? Math.max(0,elapsed) : 0)); }
+export function remaining(seconds:number) { const n=Math.max(0,Math.ceil(DAILY_SECONDS-seconds));return `${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`; }
+export function normalize(text:string) { return text.toLowerCase().replace(/[^a-z\s]/g,'').replace(/\s+/g,' ').trim(); }
+export function streak(days:{date:string;seconds:number}[], today=localDate()) { let count=0;const d=new Date(`${today}T12:00:00`); if(!days.some(x=>x.date===today && x.seconds>=600)) d.setDate(d.getDate()-1); while(days.some(x=>x.date===localDate(d)&&x.seconds>=600)) {count++;d.setDate(d.getDate()-1);}return count; }
+export function nextLevel(level:number, attempts:Attempt[], consecutiveDays:number) { const good=attempts.filter(x=>x.level===level&&x.correct); if(level===1 && new Set(good.filter(x=>x.silence<=5).map(x=>x.phrase)).size>=15 && new Set(good.filter(x=>x.retries<=2).map(x=>x.phrase)).size>=10 && consecutiveDays>=3) return 2; if(level===2 && new Set(good.filter(x=>x.retries<=3).map(x=>x.phrase)).size>=20 && new Set(good.filter(x=>x.silence<5).map(x=>x.phrase)).size>=10 && consecutiveDays>=5)return 3;return level; }
+export function weeklyAttempts(attempts:Attempt[], today=localDate()) {const d=new Date(`${today}T12:00:00`);d.setDate(d.getDate()-((d.getDay()+6)%7));const monday=localDate(d);return attempts.filter(x=>x.date>=monday&&x.date<=today);}
+export function mergeSnapshots(local:Snapshot,remote:Snapshot):Snapshot {if(local.date!==remote.date)return local;const latest=local.updated>remote.updated?local:remote;return {...latest,seconds:Math.max(local.seconds,remote.seconds)};}

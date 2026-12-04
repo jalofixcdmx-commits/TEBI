@@ -1,0 +1,19 @@
+# TEBI
+- [x] Sustituir personaje y logo por imágenes LEGO oficiales; quitar cambio de color sin mover tutorial.
+- [x] Corregir separación del reloj, botón en español, movimiento y volumen global.
+- [ ] Recuperar micrófono tras 3 segundos sin voz y verificar reglas de consumo.
+- [x] Mostrar instalación flotante con instrucciones paso a paso.
+- [ ] Conectar lecciones adaptativas con clave privada: pendiente de autorización; elección de servicio omitida, sin clave ni cargos.
+- [ ] Voz exacta de niño de 8 años: requiere voz licenciada compatible; navegador solo permite aproximación.
+- [x] Ajustar imagen original, tamaños y distribución de Hablar sin tapar controles.
+- [x] Aplicar nueva imagen JPG, Inicio 30%, otras pantallas 25% y modo noche verde oscuro.
+- [x] Mostrar acceso al abrir sin sesión y evitar solicitudes mientras se recupera una sesión existente (reglas probadas; cuenta real pendiente abajo).
+- [x] Comprobar instalación existente y acceso visible desde Inicio (instalación real requiere navegador compatible fuera de la vista previa).
+- [x] Pantalla principal, imágenes oficiales, navegación y modo noche.
+- [x] Acceso por correo, perfil, foto, onboarding y recorrido hablado implementados.
+- [ ] Verificación con cuenta real: pendiente de que el usuario entre; creación de cuenta de prueba rechazada.
+- [x] Repetición por voz, contador activo, guardado y niveles con 13 pruebas.
+- [ ] Conversación libre de nivel 3 y temas diarios: necesita integración de conversación por voz.
+- [x] Instalación en pantalla de inicio mediante manifest e iconos oficiales.
+- [ ] Acceso biométrico real: depende de un proveedor compatible con claves de acceso.
+- [ ] Notificaciones con la app cerrada: depende de un servicio de notificaciones push.
